@@ -308,7 +308,7 @@ svg.ico{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-wi
   <canvas id="frente" class="capa" style="z-index:7"></canvas>
   <button id="toca" class="capa regalo"><span class="vidrio"><svg class="ico r" viewBox="0 0 24 24"><path d="M4.500 12v7A1.500 1.500 0 0 0 6 20.500h12a1.500 1.500 0 0 0 1.500-1.500v-7M3.500 8h17v4h-17zM12 8v12.500M12 8C10 3 5.500 3.500 6.500 6.300 7 7.700 9.500 8 12 8c2.500 0 5-.3 5.500-1.700C18.500 3.500 14 3 12 8"/></svg><svg class="ico s" viewBox="0 0 24 24"><path d="M11 5 6.500 9H3v6h3.500L11 19zM15 9a4 4 0 0 1 0 6M18 6.200a8 8 0 0 1 0 11.600"/></svg><b style="font-weight:inherit">Toca para abrir tu sorpresa</b></span></button>
 
-<script>window.P={"nombre": "Pau", "regalo": "Noche Relax en Cottage Puerto Buceo", "incluye": ["Habitación Superior Doble", "Acceso a spa, piscina, hidromasaje y gimnasio", "2 masajes descontracturantes", "Cena para dos", "Desayuno buffet o en la habitación", "Late check-out hasta las 13:00 hs"], "video": "../m/pau.mp4?v=ed3eecfe", "poster": "../m/pau-poster.jpg?v=a7c1fc9c", "foto": "../m/pau-regalo.jpg?v=14b72b12"}</script>
+<script>window.P={"nombre": "Pau", "titulo": "Pau", "regalo": "Noche Relax en Cottage Puerto Buceo", "incluye": ["Habitación Superior Doble", "Acceso a spa, piscina, hidromasaje y gimnasio", "2 masajes descontracturantes", "Cena para dos", "Desayuno buffet o en la habitación", "Late check-out hasta las 13:00 hs"], "video": "../m/pau.mp4?v=ed3eecfe", "poster": "../m/pau-poster.jpg?v=a7c1fc9c", "foto": "../m/pau-regalo.jpg?v=14b72b12"}</script>
 <script>(() => {
 'use strict';
 const P = window.P, body = document.body;
@@ -323,13 +323,14 @@ if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prot
 
 /* ================= Textos ================= */
 const letras = (el, txt) => [...txt].forEach((c, i) => {
+  if (c === '\n') return el.appendChild(document.createElement('br'));
   const s = document.createElement('span');
   s.textContent = c; s.style.setProperty('--i', i); s.setAttribute('aria-hidden', 'true');
   el.appendChild(s);
 });
 const h1 = document.querySelector('#titulo h1'), h2 = document.querySelector('#regalo h2');
 h1.style.setProperty('--d', '.45s');
-letras(h1, P.nombre); letras(h2, '¡Feliz Navidad!');
+letras(h1, P.titulo); letras(h2, '¡Feliz Navidad!');
 $('texto').textContent = P.regalo || 'Una sorpresa para ti';
 if (P.incluye.length) {
   const ul = document.createElement('ul');
