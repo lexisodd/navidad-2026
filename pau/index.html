@@ -68,7 +68,7 @@ canvas.capa{pointer-events:none}
     var(--noche);
   transition:opacity 1.1s var(--entra-sale),transform 1.5s var(--entra-sale),filter 1.1s var(--entra-sale),visibility 0s 1.5s;
 }
-body:not([data-state=intro]) #intro{opacity:0;transform:scale(1.22);filter:blur(18px);visibility:hidden;pointer-events:none}
+body:not([data-state=intro],[data-state=puerta]) #intro{opacity:0;transform:scale(1.22);filter:blur(18px);visibility:hidden;pointer-events:none}
 #bosque{position:absolute;left:0;right:0;bottom:0;width:100%;height:46%}
 #titulo{
   position:absolute;left:0;right:0;top:41%;transform:translateY(-50%);text-align:center;pointer-events:none;
@@ -109,6 +109,7 @@ body:not([data-state=intro]) #intro{opacity:0;transform:scale(1.22);filter:blur(
 /* ---------- Aviso de sonido ---------- */
 #toca{z-index:9;display:block}
 #toca[hidden]{display:none}
+#toca .r,#toca.regalo .s{display:none}#toca.regalo .r{display:block}
 #toca span{
   position:absolute;left:50%;bottom:calc(var(--pie) + 4px);translate:-50% 0;white-space:nowrap;
   display:flex;align-items:center;gap:10px;padding:0 22px 0 18px;height:50px;border-radius:25px;font-weight:600;font-size:16px;
@@ -184,6 +185,22 @@ svg.ico{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-wi
 [data-state=opening] #luz{animation:luz 1.5s .62s var(--suave) both}
 @keyframes luz{0%{opacity:0;transform:scale(.08)}38%{opacity:1}100%{opacity:0;transform:scale(1)}}
 
+/* Bienvenida: el regalo espera el toque y al abrirse salen los fuegos */
+[data-state=puerta] #caja,[data-state=intro] #caja{visibility:visible;padding:34vh 0 0}
+[data-state=puerta] #caja svg,[data-state=intro] #caja svg{width:min(42vw,21vh)}
+[data-state=puerta] #caja svg{animation:cae 1.3s .7s var(--rebote) both}
+[data-state=puerta] #todo{animation:salta 3s 2s ease-in-out infinite}
+[data-state=puerta] #caja::before{
+  content:"";position:absolute;left:50%;top:67%;width:min(120vw,62vh);aspect-ratio:1;translate:-50% -50%;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,214,130,.62),rgba(242,180,90,.2) 45%,transparent);
+  animation:aparece 1.6s 1.1s both,late2 2.6s 1.1s ease-in-out infinite;
+}
+@keyframes aparece{from{opacity:0}}
+@keyframes late2{50%{scale:1.16}}
+[data-state=intro] #tapa{animation:vuela .95s cubic-bezier(.2,.75,.35,1) both}
+[data-state=intro] #caja svg{animation:sale .7s .5s var(--entra-sale) both}
+[data-state=intro] #luz{top:67%;animation:luz 1.4s var(--suave) both}
+
 /* ---------- Regalo ---------- */
 #regalo{
   position:absolute;z-index:4;left:18px;right:18px;top:calc(var(--st) + 16px);bottom:calc(var(--pie) + var(--barra) + 16px);
@@ -230,7 +247,7 @@ svg.ico{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-wi
 }
 </style>
 </head>
-<body data-state="intro" style="--n:5">
+<body data-state="puerta" style="--n:5">
   <div id="fondo" class="capa"></div>
   <video id="v" class="capa" playsinline webkit-playsinline muted preload="auto" disablepictureinpicture disableremoteplayback></video>
   <div id="tinte" class="capa"></div>
@@ -289,7 +306,7 @@ svg.ico{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-wi
   </nav>
 
   <canvas id="frente" class="capa" style="z-index:7"></canvas>
-  <button id="toca" class="capa" aria-label="Tocar para activar el sonido"><span class="vidrio"><svg class="ico" viewBox="0 0 24 24"><path d="M11 5 6.500 9H3v6h3.500L11 19zM15 9a4 4 0 0 1 0 6M18 6.200a8 8 0 0 1 0 11.600"/></svg><b style="font-weight:inherit">Toca para activar el sonido</b></span></button>
+  <button id="toca" class="capa regalo"><span class="vidrio"><svg class="ico r" viewBox="0 0 24 24"><path d="M4.500 12v7A1.500 1.500 0 0 0 6 20.500h12a1.500 1.500 0 0 0 1.500-1.500v-7M3.500 8h17v4h-17zM12 8v12.500M12 8C10 3 5.500 3.500 6.500 6.300 7 7.700 9.500 8 12 8c2.500 0 5-.3 5.500-1.700C18.500 3.500 14 3 12 8"/></svg><svg class="ico s" viewBox="0 0 24 24"><path d="M11 5 6.500 9H3v6h3.500L11 19zM15 9a4 4 0 0 1 0 6M18 6.200a8 8 0 0 1 0 11.600"/></svg><b style="font-weight:inherit">Toca para abrir tu sorpresa</b></span></button>
 
 <script>window.P={"nombre": "Pau", "regalo": "Noche Relax en Cottage Puerto Buceo", "incluye": ["Habitación Superior Doble", "Acceso a spa, piscina, hidromasaje y gimnasio", "2 masajes descontracturantes", "Cena para dos", "Desayuno buffet o en la habitación", "Late check-out hasta las 13:00 hs"], "video": "../m/pau.mp4?v=ed3eecfe", "poster": "../m/pau-poster.jpg?v=a7c1fc9c", "foto": "../m/pau-regalo.jpg?v=14b72b12"}</script>
 <script>(() => {
@@ -639,7 +656,7 @@ const son = (() => {
 })();
 
 /* ================= Escenas ================= */
-let estado = 'intro', sonido = false, abierto = false, trabado = false, inicio = 0, listoEn = 4600, ciclo = 0;
+let estado = 'puerta', sonido = false, abierto = false, trabado = false, inicio = 0, listoEn = 4400, ciclo = 0;
 const ir = e => {
   estado = body.dataset.state = e; ciclo++;
   nieveMeta = e === 'video' || e === 'loop' ? 0 : 1; if (nieveMeta) arrancar();
@@ -647,8 +664,9 @@ const ir = e => {
 };
 const cartel = toca.querySelector('b');
 function avisar() {
-  toca.hidden = !(trabado || (!sonido && (estado === 'intro' || estado === 'video')));
-  cartel.textContent = trabado ? 'Toca para ver tu video' : 'Toca para activar el sonido';
+  toca.hidden = !(trabado || estado === 'puerta' || (!sonido && estado === 'video'));
+  toca.classList.toggle('regalo', estado === 'puerta');
+  cartel.textContent = estado === 'puerta' ? 'Toca para abrir tu sorpresa' : trabado ? 'Toca para ver tu video' : 'Toca para activar el sonido';
 }
 const luego = (ms, f) => { const c = ciclo; setTimeout(() => { if (c === ciclo) f(); }, ms); };
 
@@ -691,11 +709,13 @@ function activarSonido() {
 }
 toca.addEventListener('click', () => {
   activarSonido();
-  if (estado === 'intro') {
-    video.muted = false;
+  if (estado === 'puerta') {
+    /* El mismo toque habilita el sonido del video, que empieza al terminar los fuegos */
+    ir('intro'); inicio = performance.now(); video.muted = false;
     video.play().then(() => { if (estado === 'intro') { video.pause(); reiniciar(); } }).catch(() => {});
-    for (let i = 0; i < 4; i++) setTimeout(directo, i * 110);
-    listoEn = Math.max(2800, Math.min(listoEn, performance.now() - inicio + 1500));
+    son.magia(); adornos(W * .5, H * .64, 70, 1500, -Math.PI / 2, 2.2);
+    for (let i = 0; i < 5; i++) setTimeout(directo, 120 + i * 150);
+    setTimeout(festejo, 350); vigilarIntro();
   } else { reiniciar(); reproducir(); }
   avisar();
 });
@@ -767,11 +787,16 @@ document.addEventListener('visibilitychange', () => {
 video.addEventListener('canplaythrough', cargarFoto, { once: true }); setTimeout(cargarFoto, 6000);
 video.poster = P.poster; video.src = P.video; video.muted = true;
 /* Un play silencioso obliga al iPhone a ir descargando el video durante los fuegos */
-video.play().then(() => { if (estado === 'intro' && !sonido) { video.pause(); reiniciar(); } }).catch(() => {});
+video.play().then(() => { if (estado === 'puerta') { video.pause(); reiniciar(); } }).catch(() => {});
 
-medir(); avisar(); inicio = performance.now(); arrancar();
-setTimeout(directo, 120); setTimeout(directo, 330); setTimeout(directo, 560);
-setTimeout(festejo, 250); vigilarIntro();
+medir(); avisar(); arrancar();
+/* Chispas doradas que salen del regalo mientras espera */
+(function chispear() {
+  if (estado !== 'puerta') return;
+  const a = rnd(-2.5, -.64), s = rnd(60, 190) * K;
+  chispa(W / 2 + rnd(-46, 46) * K, H * .64 + rnd(-20, 30) * K, Math.cos(a) * s, Math.sin(a) * s, pick(['oro', 'oro', 'marfil']), { max: rnd(.9, 1.8), roce: 1, peso: -12, tam: 1.3, tit: 1, cola: .03 });
+  setTimeout(chispear, 85);
+})();
 })();
 </script>
 </body>
